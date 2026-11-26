@@ -26,7 +26,6 @@ def _eval_constrs_tens[M: Manifold](
         constr_vals[i] = constrs[i](p).components.item()
     return constr_vals
 
-
 def ralm[M: Manifold](
     f: ScalarField[M],
     ineqs: Sequence[ScalarField[M]],

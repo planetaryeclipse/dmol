@@ -10,7 +10,9 @@ from dmol.diff_mfld.bundle.tensor import Vec
 from dmol.diff_mfld.curve import Curve
 
 
-def _exp_map_ivp_fn(t, y: np.ndarray, n: int, coeffs_fn: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
+def _exp_map_ivp_fn(
+    t, y: np.ndarray, n: int, coeffs_fn: Callable[[np.ndarray], np.ndarray]
+) -> np.ndarray:
     p, v = y[:n], y[n:]
     conn_coeffs = coeffs_fn(p)
 
@@ -72,7 +74,9 @@ def _exp_map_ivp_bc_fn(
     return np.hstack((pos_a - p, pos_b - q))
 
 
-def _coeffs_np_batched(p_batched: np.ndarray, coeffs_np: Callable[[np.ndarray], np.ndarray]):
+def _coeffs_np_batched(
+    p_batched: np.ndarray, coeffs_np: Callable[[np.ndarray], np.ndarray]
+):
     p_indiv = [p_batched[:, i] for i in range(p_batched.shape[1])]
     conns_indiv = [coeffs_np(p)[:, :, :, np.newaxis] for p in p_indiv]
     return np.concat(conns_indiv, axis=3)
@@ -104,7 +108,8 @@ def bvp_log_map[M: Manifold](
         t_initial_mesh,
         y_initial,
         # tol=1e-7,
-        # max_nodes=3000,
+        tol=0.1,
+        max_nodes=3000,
     )
 
     t_hist = result.x

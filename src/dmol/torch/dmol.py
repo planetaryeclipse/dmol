@@ -23,7 +23,6 @@ from dmol.diff_mfld.riemann import MetricField
 from dmol.optim.constr.ralm import ralm
 from dmol.optim.methods import ConstrOptimFn, Retraction
 
-
 def compute_soln_map_jacob[M: Manifold](
     p0: Point[M] | torch.Tensor,
     v0: Vec[M],
@@ -46,15 +45,15 @@ def compute_soln_map_jacob[M: Manifold](
     ineqs_hess = [conn.total_covar(ineq_diff) for ineq_diff in ineqs_diff]
 
     # computes the kkt dual (holds at the optimal point)
-    kkt_map_dual = -f_hess(p_optimal).components
+    kkt_map_dual = +f_hess(p_optimal).components
     for i in range(len(ineqs)):
         ineq_mult = ineq_mults[i]
         ineq_value = ineqs[i](p_optimal).components.item()
         ineq_diff = ineqs_diff[i](p_optimal).components
         ineq_hess = ineqs_hess[i](p_optimal).components
 
-        kkt_map_dual += ineq_mult / ineq_value * torch.outer(ineq_diff, ineq_diff)
-        kkt_map_dual -= ineq_mult * ineq_hess
+        kkt_map_dual -= ineq_mult / ineq_value * torch.outer(ineq_diff, ineq_diff)
+        kkt_map_dual += ineq_mult * ineq_hess
 
     # computes the kkt endomorphism (exists at the optimal point)
     metric_mat = metric(p_optimal).components
@@ -163,6 +162,7 @@ class DiffMfldOptimProblem[M: Manifold](Function):
         )
         soln_jacob_mat = soln_jacob.components
         backprop_grad_vec_p0 = torch.linalg.solve(soln_jacob_mat, grad_output)
+        # backprop_grad_vec_p0 = soln_jacob_mat @ grad_output
 
         # gradient only flows through the tangent space at the original point
         return backprop_grad_vec_p0, *(None for _ in range(13))
